@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell.Io
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "I18n.js" as I18n
 
 // The confirmation step in front of anything that changes the system.
@@ -86,7 +87,7 @@ Item {
   // genuinely modal rather than merely on top.
   Rectangle {
     anchors.fill: parent
-    color: Color.menu.scrim
+    color: Commons.Color.menu.scrim
 
     MouseArea {
       anchors.fill: parent
@@ -102,9 +103,9 @@ Item {
     height: Math.min(cardBody.implicitHeight + Style.spacing.huge * 2,
                      parent.height - Style.space(48))
     radius: Style.cornerRadius
-    color: Color.menu.background
+    color: Commons.Color.menu.background
     border.width: Style.normalBorderWidth
-    border.color: Util.alpha(confirm.destructive ? Color.urgent : Color.menu.border,
+    border.color: Util.alpha(confirm.destructive ? Commons.Color.urgent : Commons.Color.menu.border,
                              Style.selectedBorderAlpha)
 
     MouseArea {
@@ -123,7 +124,7 @@ Item {
         Layout.fillWidth: true
         textFormat: Text.PlainText
         wrapMode: Text.WordWrap
-        color: confirm.destructive ? Color.urgent : Color.menu.text
+        color: confirm.destructive ? Commons.Color.urgent : Commons.Color.menu.text
         font.family: Style.font.family
         font.pixelSize: Style.font.subtitle
         text: {
@@ -145,7 +146,7 @@ Item {
         Layout.fillWidth: true
         textFormat: Text.PlainText
         wrapMode: Text.WordWrap
-        color: Color.muted
+        color: Commons.Color.muted
         font.family: Style.font.family
         font.pixelSize: Style.font.caption
         text: {
@@ -176,7 +177,7 @@ Item {
         visible: confirm.verb === "install" && confirm.record && confirm.record.repo !== ""
         implicitHeight: repoText.implicitHeight + Style.spacing.lg
         radius: Style.cornerRadius
-        color: Util.alpha(Color.foreground, 0.06)
+        color: Util.alpha(Commons.Color.foreground, 0.06)
 
         Text {
           id: repoText
@@ -185,7 +186,7 @@ Item {
           text: confirm.record ? confirm.record.repo : ""
           textFormat: Text.PlainText
           wrapMode: Text.WrapAnywhere
-          color: Color.menu.text
+          color: Commons.Color.menu.text
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
         }
@@ -198,7 +199,7 @@ Item {
         visible: confirm.pinning
         implicitHeight: pinCol.implicitHeight + Style.spacing.lg
         radius: Style.cornerRadius
-        color: Util.alpha(confirm.moved ? Color.urgent : Color.foreground, 0.08)
+        color: Util.alpha(confirm.moved ? Commons.Color.urgent : Commons.Color.foreground, 0.08)
 
         ColumnLayout {
           id: pinCol
@@ -214,7 +215,7 @@ Item {
             wrapMode: Text.WordWrap
             font.family: Style.font.family
             font.pixelSize: Style.font.caption
-            color: confirm.moved ? Color.urgent : Color.menu.text
+            color: confirm.moved ? Commons.Color.urgent : Commons.Color.menu.text
             text: {
               if (confirm.probing)
                 return confirm.tr("Checking what the repository points at now...")
@@ -238,7 +239,7 @@ Item {
             wrapMode: Text.WrapAnywhere
             font.family: Style.font.family
             font.pixelSize: Style.font.caption
-            color: Util.alpha(Color.menu.text, 0.7)
+            color: Util.alpha(Commons.Color.menu.text, 0.7)
             text: {
               var out = confirm.tr("reviewed  %1", confirm.reviewedSha.substring(0, 12))
               if (confirm.headSha !== "" && confirm.moved)
@@ -268,7 +269,7 @@ Item {
         visible: confirm.verb === "install"
         textFormat: Text.PlainText
         wrapMode: Text.WordWrap
-        color: confirm.record && confirm.record.verified ? Color.muted : Color.urgent
+        color: confirm.record && confirm.record.verified ? Commons.Color.muted : Commons.Color.urgent
         font.family: Style.font.family
         font.pixelSize: Style.font.caption
         text: confirm.record && confirm.record.verified
@@ -286,7 +287,7 @@ Item {
         Layout.minimumHeight: Style.space(90)
         visible: confirm.verb === "update"
         radius: Style.cornerRadius
-        color: Util.alpha(Color.foreground, 0.06)
+        color: Util.alpha(Commons.Color.foreground, 0.06)
 
         Flickable {
           anchors.fill: parent
@@ -302,7 +303,7 @@ Item {
             text: confirm.tr(confirm.diffText)
             textFormat: Text.PlainText
             wrapMode: Text.WrapAnywhere
-            color: Util.alpha(Color.menu.text, 0.85)
+            color: Util.alpha(Commons.Color.menu.text, 0.85)
             font.family: Style.font.family
             font.pixelSize: Style.font.caption
           }
@@ -317,7 +318,7 @@ Item {
         Text {
           text: confirm.canProceed ? confirm.tr("enter confirm    esc cancel") : confirm.tr("esc cancel")
           textFormat: Text.PlainText
-          color: Color.muted
+          color: Commons.Color.muted
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
         }
@@ -332,7 +333,7 @@ Item {
         Button {
           bordered: true
           enabled: confirm.canProceed
-          foreground: confirm.destructive ? Color.urgent : Color.foreground
+          foreground: confirm.destructive ? Commons.Color.urgent : Commons.Color.foreground
           text: {
             switch (confirm.verb) {
             case "install": return confirm.tr("Install")

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell.Io
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "I18n.js" as I18n
 
 // Settings for the manager itself.
@@ -138,9 +139,9 @@ Item {
   Rectangle {
     anchors.fill: parent
     radius: Style.cornerRadius
-    color: Color.popups.background
+    color: Commons.Color.popups.background
     border.width: Style.normalBorderWidth
-    border.color: Util.alpha(Color.popups.border, Style.normalBorderAlpha)
+    border.color: Util.alpha(Commons.Color.popups.border, Style.normalBorderAlpha)
   }
 
   Flickable {
@@ -159,7 +160,7 @@ Item {
       Text {
         text: settings.tr("Settings")
         textFormat: Text.PlainText
-        color: Color.popups.text
+        color: Commons.Color.popups.text
         font.family: Style.font.family
         font.pixelSize: Style.font.title
       }
@@ -170,7 +171,7 @@ Item {
         text: settings.tr(settings.error)
         textFormat: Text.PlainText
         wrapMode: Text.WordWrap
-        color: Color.urgent
+        color: Commons.Color.urgent
         font.family: Style.font.family
         font.pixelSize: Style.font.caption
       }
@@ -282,7 +283,7 @@ Item {
           + "written through the omarchy bar commands.")
         textFormat: Text.PlainText
         wrapMode: Text.WordWrap
-        color: Util.alpha(Color.popups.text, 0.5)
+        color: Util.alpha(Commons.Color.popups.text, 0.5)
         font.family: Style.font.family
         font.pixelSize: Style.font.caption
       }
@@ -377,7 +378,7 @@ Item {
     Text {
       text: field.label
       textFormat: Text.PlainText
-      color: Color.popups.text
+      color: Commons.Color.popups.text
       font.family: Style.font.family
       font.pixelSize: Style.font.subtitle
     }
@@ -387,7 +388,7 @@ Item {
       text: field.description
       textFormat: Text.PlainText
       wrapMode: Text.WordWrap
-      color: Color.muted
+      color: Commons.Color.muted
       font.family: Style.font.family
       font.pixelSize: Style.font.caption
     }

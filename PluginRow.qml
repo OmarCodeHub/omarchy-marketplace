@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "Model.js" as Model
 import "I18n.js" as I18n
 
@@ -36,7 +37,7 @@ Rectangle {
 
   implicitHeight: Style.space(58)
   radius: Style.cornerRadius
-  color: row.selected ? Color.menu.selectedBackground
+  color: row.selected ? Commons.Color.menu.selectedBackground
     : mouse.containsMouse ? Style.hoverFill : "transparent"
 
   readonly property int pad: Style.spacing.rowPaddingX
@@ -57,13 +58,13 @@ Rectangle {
     Rectangle {
       anchors.fill: parent
       radius: Style.cornerRadius
-      color: Util.alpha(Color.foreground, 0.06)
+      color: Util.alpha(Commons.Color.foreground, 0.06)
 
       Text {
         anchors.centerIn: parent
         text: row.record ? row.record.initials : ""
         textFormat: Text.PlainText
-        color: Util.alpha(Color.foreground, 0.5)
+        color: Util.alpha(Commons.Color.foreground, 0.5)
         font.family: Style.font.family
         font.pixelSize: Style.font.bodySmall
       }
@@ -101,7 +102,7 @@ Rectangle {
       visible: row.record !== null && row.record.verified
       text: row.tr("verified")
       textFormat: Text.PlainText
-      color: Util.alpha(Color.foreground, 0.45)
+      color: Util.alpha(Commons.Color.foreground, 0.45)
       font.family: Style.font.family
       font.pixelSize: Style.font.caption
     }
@@ -110,7 +111,7 @@ Rectangle {
       visible: row.record !== null && row.record.hearts > 0
       text: row.record ? "♥ " + Model.formatCount(row.record.hearts) : ""
       textFormat: Text.PlainText
-      color: Color.muted
+      color: Commons.Color.muted
       font.family: Style.font.family
       font.pixelSize: Style.font.caption
     }
@@ -119,7 +120,7 @@ Rectangle {
       visible: row.record !== null && row.record.stars > 0
       text: row.record ? "★ " + Model.formatCount(row.record.stars) : ""
       textFormat: Text.PlainText
-      color: Color.muted
+      color: Commons.Color.muted
       font.family: Style.font.family
       font.pixelSize: Style.font.caption
     }
@@ -136,20 +137,20 @@ Rectangle {
     Badge {
       visible: row.record !== null && row.record.updateAvailable
       label: row.tr("update")
-      tone: Color.urgent
+      tone: Commons.Color.urgent
     }
 
     Badge {
       visible: row.record !== null && row.record.installed && !row.record.updateAvailable
         && !row.record.firstParty
       label: row.record && row.record.enabled ? row.tr("installed") : row.tr("disabled")
-      tone: row.record && row.record.enabled ? Color.accent : Color.muted
+      tone: row.record && row.record.enabled ? Commons.Color.accent : Commons.Color.muted
     }
 
     Badge {
       visible: row.record !== null && row.record.firstParty
       label: row.tr("built-in")
-      tone: Color.muted
+      tone: Commons.Color.muted
     }
   }
 
@@ -165,7 +166,7 @@ Rectangle {
     text: row.record ? row.record.name : ""
     textFormat: Text.PlainText
     elide: Text.ElideRight
-    color: row.selected ? Color.menu.selectedText : Color.foreground
+    color: row.selected ? Commons.Color.menu.selectedText : Commons.Color.foreground
     font.family: Style.font.family
     font.pixelSize: Style.font.body
   }
@@ -191,7 +192,7 @@ Rectangle {
     textFormat: Text.PlainText
     elide: Text.ElideRight
     maximumLineCount: 1
-    color: Color.muted
+    color: Commons.Color.muted
     font.family: Style.font.family
     font.pixelSize: Style.font.caption
   }
@@ -207,7 +208,7 @@ Rectangle {
   component Badge: Rectangle {
     id: badge
     property string label: ""
-    property color tone: Color.muted
+    property color tone: Commons.Color.muted
 
     width: visible ? badgeText.implicitWidth + Style.spacing.controlGap : 0
     height: badgeText.implicitHeight + Style.spacing.xxs * 2

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "Model.js" as Model
 import "I18n.js" as I18n
 
@@ -43,9 +44,9 @@ Item {
   Rectangle {
     anchors.fill: parent
     radius: Style.cornerRadius
-    color: Color.popups.background
+    color: Commons.Color.popups.background
     border.width: Style.normalBorderWidth
-    border.color: Util.alpha(Color.popups.border, Style.normalBorderAlpha)
+    border.color: Util.alpha(Commons.Color.popups.border, Style.normalBorderAlpha)
   }
 
   Text {
@@ -56,7 +57,7 @@ Item {
     visible: detail.record === null
     text: detail.tr("Select a plugin to see what it is and what you can do with it.")
     textFormat: Text.PlainText
-    color: Color.muted
+    color: Commons.Color.muted
     font.family: Style.font.family
     font.pixelSize: Style.font.bodySmall
   }
@@ -107,7 +108,7 @@ Item {
         text: detail.record ? detail.record.name : ""
         textFormat: Text.PlainText
         wrapMode: Text.WordWrap
-        color: Color.popups.text
+        color: Commons.Color.popups.text
         font.family: Style.font.family
         font.pixelSize: Style.font.title
       }
@@ -128,7 +129,7 @@ Item {
         }
         textFormat: Text.PlainText
         wrapMode: Text.WordWrap
-        color: Color.muted
+        color: Commons.Color.muted
         font.family: Style.font.family
         font.pixelSize: Style.font.caption
       }
@@ -178,7 +179,7 @@ Item {
         text: detail.record ? detail.record.description : ""
         textFormat: Text.PlainText
         wrapMode: Text.WordWrap
-        color: Color.popups.text
+        color: Commons.Color.popups.text
         font.family: Style.font.family
         font.pixelSize: Style.font.bodySmall
         lineHeight: 1.25
@@ -189,7 +190,7 @@ Item {
       Notice {
         Layout.fillWidth: true
         visible: detail.record !== null && detail.record.gitDirty
-        tone: Color.urgent
+        tone: Commons.Color.urgent
         text: detail.tr("This plugin's files have been edited locally, so an update cannot "
           + "fast-forward. Revert the changes in %1 to update it.", detail.record ? detail.record.sourceDir : "")
       }
@@ -197,7 +198,7 @@ Item {
       Notice {
         Layout.fillWidth: true
         visible: detail.record !== null && detail.record.updateStatus === "unreachable"
-        tone: Color.muted
+        tone: Commons.Color.muted
         text: detail.tr("Could not reach this plugin's origin to check for updates.")
       }
 
@@ -205,7 +206,7 @@ Item {
         Layout.fillWidth: true
         visible: detail.record !== null && !detail.record.installed
           && !detail.record.installable && detail.record.installNote !== ""
-        tone: Color.muted
+        tone: Commons.Color.muted
         text: detail.record ? detail.record.installNote : ""
       }
 
@@ -213,7 +214,7 @@ Item {
         Layout.fillWidth: true
         visible: detail.record !== null && detail.record.installed
           && !detail.record.listed && !detail.record.firstParty
-        tone: Color.muted
+        tone: Commons.Color.muted
         text: detail.tr("Installed on this machine but not listed in the marketplace.")
       }
 
@@ -256,7 +257,7 @@ Item {
           visible: detail.isInstalled && !detail.isFirstParty
           text: detail.tr("Remove")
           enabled: !detail.jobRunning
-          foreground: Color.urgent
+          foreground: Commons.Color.urgent
           tooltipText: detail.tr("Delete this plugin from ~/.config/omarchy/plugins")
           onClicked: detail.act("remove")
         }
@@ -459,7 +460,7 @@ Item {
 
   component SectionLabel: Text {
     textFormat: Text.PlainText
-    color: Color.muted
+    color: Commons.Color.muted
     font.family: Style.font.family
     font.pixelSize: Style.font.caption
   }
@@ -481,7 +482,7 @@ Item {
       visible: stat.glyph !== ""
       text: stat.glyph
       textFormat: Text.PlainText
-      color: Util.alpha(Color.popups.text, 0.75)
+      color: Util.alpha(Commons.Color.popups.text, 0.75)
       font.family: Style.font.family
       font.pixelSize: Style.font.bodySmall
     }
@@ -489,7 +490,7 @@ Item {
     Text {
       text: Model.formatCount(stat.count)
       textFormat: Text.PlainText
-      color: Color.popups.text
+      color: Commons.Color.popups.text
       font.family: Style.font.family
       font.pixelSize: Style.font.bodySmall
     }
@@ -498,7 +499,7 @@ Item {
       // "1 heart", but "1.2k hearts" — the compact form is never singular.
       text: stat.count === 1 ? stat.noun : stat.plural
       textFormat: Text.PlainText
-      color: Color.muted
+      color: Commons.Color.muted
       font.family: Style.font.family
       font.pixelSize: Style.font.caption
     }
@@ -517,7 +518,7 @@ Item {
       Layout.alignment: Qt.AlignTop
       text: fact.label
       textFormat: Text.PlainText
-      color: Color.muted
+      color: Commons.Color.muted
       font.family: Style.font.family
       font.pixelSize: Style.font.caption
     }
@@ -527,7 +528,7 @@ Item {
       text: fact.value
       textFormat: Text.PlainText
       wrapMode: Text.WrapAnywhere
-      color: Util.alpha(Color.popups.text, 0.85)
+      color: Util.alpha(Commons.Color.popups.text, 0.85)
       font.family: Style.font.family
       font.pixelSize: Style.font.caption
     }
@@ -536,7 +537,7 @@ Item {
   component Notice: Rectangle {
     id: notice
     property string text: ""
-    property color tone: Color.muted
+    property color tone: Commons.Color.muted
 
     implicitHeight: noticeText.implicitHeight + Style.spacing.lg
     radius: Style.cornerRadius

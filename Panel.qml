@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "Model.js" as Model
 import "I18n.js" as I18n
 
@@ -34,7 +35,7 @@ import "I18n.js" as I18n
 //    (`node test-model.js`, run against this machine's real catalog and real
 //    installed plugins). This file is wiring and layout only.
 //
-// 3. Theme values are read declaratively (Color.*, Style.*). A theme switch
+// 3. Theme values are read declaratively (Commons.Color.*, Style.*). A theme switch
 //    reassigns those singleton properties and every binding re-evaluates; a
 //    value copied into a var in a function would freeze at the old theme.
 //
@@ -912,7 +913,7 @@ Item {
     // org.quickshell, so the title is the only thing a Hyprland window rule can
     // match on. Never put dynamic content here.
     title: "Plugin Depot"
-    color: Color.background
+    color: Commons.Color.background
 
     implicitWidth: 1180
     implicitHeight: 820
@@ -1091,7 +1092,7 @@ Item {
 
           Text {
             text: "Plugin Depot"
-            color: Color.foreground
+            color: Commons.Color.foreground
             font.family: Style.font.family
             font.pixelSize: Style.font.heading
             textFormat: Text.PlainText
@@ -1108,7 +1109,7 @@ Item {
             // and none of what it says is unavailable elsewhere: the counts
             // are in the sidebar and a load error also fills the detail pane.
             visible: window.width >= 980 && text !== ""
-            color: Color.muted
+            color: Commons.Color.muted
             font.family: Style.font.family
             font.pixelSize: Style.font.caption
             text: {
@@ -1133,7 +1134,7 @@ Item {
             placeholderText: root.tr("Search plugins")
             font.family: Style.font.family
             font.pixelSize: Style.font.body
-            foreground: Color.foreground
+            foreground: Commons.Color.foreground
             onTextChanged: {
               root.query = text
               // On a narrow window the detail has replaced the list, so a
@@ -1247,7 +1248,7 @@ Item {
                 text: root.category !== ""
                   ? root.trn(root.rows.length, "%1 plugin in %2", "%1 plugins in %2", root.tr(root.category))
                   : root.trn(root.rows.length, "%1 plugin", "%1 plugins")
-                color: Color.muted
+                color: Commons.Color.muted
                 font.family: Style.font.family
                 font.pixelSize: Style.font.caption
                 textFormat: Text.PlainText
@@ -1322,7 +1323,7 @@ Item {
                 wrapMode: Text.WordWrap
                 visible: root.rows.length === 0 && !root.busy
                 textFormat: Text.PlainText
-                color: Color.muted
+                color: Commons.Color.muted
                 font.family: Style.font.family
                 font.pixelSize: Style.font.bodySmall
                 text: {
@@ -1402,7 +1403,7 @@ Item {
           textFormat: Text.PlainText
           wrapMode: Text.WordWrap
           maximumLineCount: 3
-          color: Util.alpha(Color.foreground, 0.4)
+          color: Util.alpha(Commons.Color.foreground, 0.4)
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
           // Only the keys that do something here, and the action key only when
@@ -1440,7 +1441,7 @@ Item {
 
         Rectangle {
           anchors.fill: parent
-          color: Color.menu.scrim
+          color: Commons.Color.menu.scrim
           MouseArea {
             anchors.fill: parent
             hoverEnabled: true
@@ -1453,9 +1454,9 @@ Item {
           anchors.top: parent.top
           anchors.bottom: parent.bottom
           width: Math.min(Style.space(230), parent.width * 0.7)
-          color: Color.menu.background
+          color: Commons.Color.menu.background
           border.width: Style.normalBorderWidth
-          border.color: Util.alpha(Color.menu.border, Style.normalBorderAlpha)
+          border.color: Util.alpha(Commons.Color.menu.border, Style.normalBorderAlpha)
 
           MouseArea {
             anchors.fill: parent
