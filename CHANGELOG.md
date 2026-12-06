@@ -11,7 +11,7 @@ This project follows [semantic versioning](https://semver.org):
 | **minor** | a new user-visible capability |
 | **patch** | fixes, performance and internals, with no new capability |
 
-## Unreleased
+## 1.2.1
 
 ### Fixed
 
