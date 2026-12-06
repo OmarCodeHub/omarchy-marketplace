@@ -11,7 +11,7 @@ This project follows [semantic versioning](https://semver.org):
 | **minor** | a new user-visible capability |
 | **patch** | fixes, performance and internals, with no new capability |
 
-## Unreleased
+## 1.2.2
 
 ### Fixed
 
@@ -20,6 +20,10 @@ This project follows [semantic versioning](https://semver.org):
   cache were shown without a check, including ones the older, looser checks had
   let in. Every cache hit now goes through the same checks, and a file that
   fails is deleted and fetched again.
+- **The palette is read as `Commons.Color` for Qt 6.12.** Qt 6.12, which
+  Omarchy 4.5 ships, has its own `Color` type that a bare `Color` can resolve
+  to instead of the shell's palette. Every QML file now names the shell's one.
+  No colour changes.
 
 ## 1.2.1
 
