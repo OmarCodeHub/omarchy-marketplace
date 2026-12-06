@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.omarcodehub.plugin-manager",
   "name": "Plugin Depot",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "OmarCodeHub",
   "license": "MIT",
   "description": "Browse the Omarchy marketplace and install, update, enable, disable or remove shell plugins from one panel",
