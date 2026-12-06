@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "I18n.js" as I18n
 
 // The scope and category switcher.
@@ -56,7 +57,7 @@ Item {
     Text {
       visible: sidebar.categories.length > 0
       text: sidebar.tr("CATEGORIES")
-      color: Color.muted
+      color: Commons.Color.muted
       font.family: Style.font.family
       font.pixelSize: Style.font.caption
       textFormat: Text.PlainText
@@ -95,7 +96,7 @@ Item {
 
     implicitHeight: Style.spacing.popupRowHeight
     radius: Style.cornerRadius
-    color: scopeRow.selected ? Color.menu.selectedBackground
+    color: scopeRow.selected ? Commons.Color.menu.selectedBackground
       : mouse.containsMouse ? Style.hoverFill : "transparent"
 
     RowLayout {
@@ -109,7 +110,7 @@ Item {
         text: scopeRow.label
         elide: Text.ElideRight
         textFormat: Text.PlainText
-        color: scopeRow.selected ? Color.menu.selectedText : Color.foreground
+        color: scopeRow.selected ? Commons.Color.menu.selectedText : Commons.Color.foreground
         font.family: Style.font.family
         font.pixelSize: Style.font.bodySmall
       }
@@ -118,7 +119,7 @@ Item {
         visible: scopeRow.count > 0
         text: String(scopeRow.count)
         textFormat: Text.PlainText
-        color: scopeRow.highlight ? Color.urgent : Color.muted
+        color: scopeRow.highlight ? Commons.Color.urgent : Commons.Color.muted
         font.family: Style.font.family
         font.pixelSize: Style.font.caption
       }

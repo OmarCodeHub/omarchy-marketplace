@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "I18n.js" as I18n
 import "Model.js" as Model
 
@@ -31,7 +32,7 @@ Rectangle {
 
   implicitHeight: body.implicitHeight + Style.spacing.lg * 2
   radius: Style.cornerRadius
-  color: Util.alpha(strip.failed ? Color.urgent : Color.foreground, 0.07)
+  color: Util.alpha(strip.failed ? Commons.Color.urgent : Commons.Color.foreground, 0.07)
 
   ColumnLayout {
     id: body
@@ -51,7 +52,7 @@ Rectangle {
           return strip.tr(Model.jobStatusKey(strip.job.verb, phase), strip.job.exit)
         }
         textFormat: Text.PlainText
-        color: strip.failed ? Color.urgent : Color.foreground
+        color: strip.failed ? Commons.Color.urgent : Commons.Color.foreground
         font.family: Style.font.family
         font.pixelSize: Style.font.bodySmall
 
@@ -72,7 +73,7 @@ Rectangle {
           + "reloading its plugins.")
         textFormat: Text.PlainText
         elide: Text.ElideRight
-        color: Color.muted
+        color: Commons.Color.muted
         font.family: Style.font.family
         font.pixelSize: Style.font.caption
       }
@@ -94,7 +95,7 @@ Rectangle {
       Layout.preferredHeight: Style.space(92)
       visible: strip.log !== ""
       radius: Style.cornerRadius
-      color: Util.alpha(Color.background, 0.5)
+      color: Util.alpha(Commons.Color.background, 0.5)
 
       Flickable {
         id: logView
@@ -123,7 +124,7 @@ Rectangle {
           }
           textFormat: Text.PlainText
           wrapMode: Text.WrapAnywhere
-          color: Util.alpha(Color.foreground, 0.8)
+          color: Util.alpha(Commons.Color.foreground, 0.8)
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
         }

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell.Io
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 
 // Bar widget: opens the plugin manager, and says when plugin updates are
 // waiting.
@@ -102,14 +103,14 @@ BarWidget {
       width: countText.implicitWidth + Style.space(4)
       height: countText.implicitHeight + Style.space(1)
       radius: height / 2
-      color: Color.bar.active
+      color: Commons.Color.bar.active
 
       Text {
         id: countText
         anchors.centerIn: parent
         text: root.updateCount > 9 ? "9+" : String(root.updateCount)
         textFormat: Text.PlainText
-        color: Color.bar.background
+        color: Commons.Color.bar.background
         font.family: Style.font.family
         font.pixelSize: Math.max(8, Math.round(Style.font.caption * 0.8))
       }

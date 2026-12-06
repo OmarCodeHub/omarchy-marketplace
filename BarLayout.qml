@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "I18n.js" as I18n
 
 // Arranging the bar, by keyboard or by dragging.
@@ -191,9 +192,9 @@ Item {
   Rectangle {
     anchors.fill: parent
     radius: Style.cornerRadius
-    color: Color.popups.background
+    color: Commons.Color.popups.background
     border.width: Style.normalBorderWidth
-    border.color: Util.alpha(Color.popups.border, Style.normalBorderAlpha)
+    border.color: Util.alpha(Commons.Color.popups.border, Style.normalBorderAlpha)
   }
 
   ColumnLayout {
@@ -207,7 +208,7 @@ Item {
 
       Text {
         text: barView.tr("Bar layout")
-        color: Color.popups.text
+        color: Commons.Color.popups.text
         font.family: Style.font.family
         font.pixelSize: Style.font.title
         textFormat: Text.PlainText
@@ -225,7 +226,7 @@ Item {
         Layout.fillWidth: true
         elide: Text.ElideRight
         textFormat: Text.PlainText
-        color: Color.muted
+        color: Commons.Color.muted
         font.family: Style.font.family
         font.pixelSize: Style.font.caption
         text: barView.barData
@@ -240,7 +241,7 @@ Item {
       Layout.fillWidth: true
       textFormat: Text.PlainText
       wrapMode: Text.WordWrap
-      color: Color.muted
+      color: Commons.Color.muted
       font.family: Style.font.family
       font.pixelSize: Style.font.caption
       text: barView.tr("Drag a widget where you want it, or move the cursor with the arrows "
@@ -280,7 +281,7 @@ Item {
 
       Text {
         text: barView.tr("NOT ON THE BAR")
-        color: Color.muted
+        color: Commons.Color.muted
         font.family: Style.font.family
         font.pixelSize: Style.font.caption
         textFormat: Text.PlainText
@@ -313,7 +314,7 @@ Item {
 
     Text {
       text: barView.tr(col.section.toUpperCase())
-      color: dropArea.containsDrag ? Color.accent : Color.muted
+      color: dropArea.containsDrag ? Commons.Color.accent : Commons.Color.muted
       font.family: Style.font.family
       font.pixelSize: Style.font.caption
       textFormat: Text.PlainText
@@ -327,9 +328,9 @@ Item {
       Rectangle {
         anchors.fill: parent
         radius: Style.cornerRadius
-        color: dropArea.containsDrag ? Util.alpha(Color.accent, 0.10) : "transparent"
+        color: dropArea.containsDrag ? Util.alpha(Commons.Color.accent, 0.10) : "transparent"
         border.width: dropArea.containsDrag ? Style.normalBorderWidth : 0
-        border.color: Color.accent
+        border.color: Commons.Color.accent
       }
 
       ColumnLayout {
@@ -352,7 +353,7 @@ Item {
         Text {
           visible: col.widgets.length === 0
           text: barView.tr("empty")
-          color: Util.alpha(Color.popups.text, 0.35)
+          color: Util.alpha(Commons.Color.popups.text, 0.35)
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
           textFormat: Text.PlainText
@@ -407,10 +408,10 @@ Item {
       width: cell.width
       height: cell.height
       radius: Style.cornerRadius
-      color: cell.hasCursor ? Color.menu.selectedBackground
-        : rowMouse.containsMouse ? Style.hoverFill : Util.alpha(Color.foreground, 0.04)
+      color: cell.hasCursor ? Commons.Color.menu.selectedBackground
+        : rowMouse.containsMouse ? Style.hoverFill : Util.alpha(Commons.Color.foreground, 0.04)
       border.width: cell.hasCursor ? Style.selectedBorderWidth : 0
-      border.color: Color.accent
+      border.color: Commons.Color.accent
 
       // Lifted while dragging so it passes over the other columns rather than
       // under them.
@@ -432,8 +433,8 @@ Item {
           text: cell.widget ? cell.widget.name : ""
           elide: Text.ElideRight
           textFormat: Text.PlainText
-          color: cell.widget && cell.widget.missing ? Color.urgent
-            : cell.hasCursor ? Color.menu.selectedText : Color.popups.text
+          color: cell.widget && cell.widget.missing ? Commons.Color.urgent
+            : cell.hasCursor ? Commons.Color.menu.selectedText : Commons.Color.popups.text
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
         }
@@ -444,7 +445,7 @@ Item {
           visible: cell.widget !== null && cell.widget.missing === true
           text: barView.tr("missing")
           textFormat: Text.PlainText
-          color: Color.urgent
+          color: Commons.Color.urgent
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
         }
