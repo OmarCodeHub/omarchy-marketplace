@@ -15,8 +15,9 @@
 #   --max-filesize    rejects an announced oversize before transfer
 #   head -c MAX+1     bounds the bytes that reach the disk, which is the control
 #                     that matters when the length is not announced
-#   file(1) checks    the bytes must actually be an allowed image type, and its
-#                     dimensions must be sane, before the UI is told about it
+#   type and size     file(1) must positively identify WebP, PNG or JPEG, and the
+#                     width and height must be read and within MAX_DIM, before
+#                     the UI is told about it. No readable size means no image.
 #   xargs -P          bounded concurrency, so a slow origin cannot fan out
 #
 # Usage: pm-preview <relative-path>...
@@ -41,7 +42,7 @@ valid_path() {
   [[ $p != *..* ]] || return 1
   [[ $p != /* ]] || return 1
   [[ $p != *://* ]] || return 1
-  [[ $p =~ ^assets/img/[A-Za-z0-9._/-]+\.(webp|png|jpg|jpeg|avif)$ ]] || return 1
+  [[ $p =~ ^assets/img/[A-Za-z0-9._/-]+\.(webp|png|jpg|jpeg)$ ]] || return 1
   return 0
 }
 
@@ -50,6 +51,31 @@ cache_path_for() {
   ext="${p##*.}"
   hash=$(printf '%s' "$p" | sha256sum | cut -d' ' -f1)
   printf '%s/%s.%s' "$CACHE_DIR" "$hash" "$ext"
+}
+
+# Prints a WebP's canvas size as WxH, read from the RIFF header rather than
+# from file(1), which prints no size for lossless (VP8L) images. Fails on
+# anything it does not recognise, so the caller rejects it.
+webp_dims() {
+  local -a b
+  read -ra b < <(od -An -v -tu1 -N30 "$1" 2>/dev/null | tr '\n' ' ')
+  ((${#b[@]} == 30)) || return 1
+  # "RIFF" .... "WEBP", then the first chunk's FourCC at 12..15.
+  [[ "${b[*]:0:4} ${b[*]:8:4}" == "82 73 70 70 87 69 66 80" ]] || return 1
+  case "${b[*]:12:4}" in
+  "86 80 56 32") # "VP8 ", lossy: 14-bit sizes after the 3-byte start code
+    [[ "${b[*]:23:3}" == "157 1 42" ]] || return 1
+    echo "$(((b[26] | b[27] << 8) & 0x3fff))x$(((b[28] | b[29] << 8) & 0x3fff))"
+    ;;
+  "86 80 56 76") # "VP8L", lossless: signature 0x2f, then 14-bit sizes minus one
+    ((b[20] == 0x2f)) || return 1
+    echo "$((1 + (b[21] | (b[22] & 0x3f) << 8)))x$((1 + (b[22] >> 6 | b[23] << 2 | (b[24] & 0x0f) << 10)))"
+    ;;
+  "86 80 56 88") # "VP8X", extended: 24-bit canvas sizes minus one
+    echo "$((1 + (b[24] | b[25] << 8 | b[26] << 16)))x$((1 + (b[27] | b[28] << 8 | b[29] << 16)))"
+    ;;
+  *) return 1 ;;
+  esac
 }
 
 # Re-entrant worker: xargs calls back into this script one path at a time so
@@ -72,17 +98,24 @@ if [[ ${1:-} == "--fetch-one" ]]; then
   ((rc == 0)) || exit 0
   ((size > 0 && size <= MAX_BYTES)) || exit 0
 
-  # The bytes must be an image of an allowed type, whatever the path claimed.
+  # The bytes must be an image of an allowed type, whatever the path claimed,
+  # and its size must be known before Qt is asked to decode it.
   desc=$(file -b "$tmp" 2>/dev/null)
+  dims=
   case "$desc" in
-  *"WebP image"* | *"PNG image"* | *"JPEG image"* | *"AVIF"* | *"ISO Media"*) ;;
+  "RIFF (little-endian) data, WebP image"*) dims=$(webp_dims "$tmp") ;;
+  # Anchored on the size field itself: a JPEG description also carries
+  # "density NxN" earlier on, which a bare NxN match would take instead.
+  "PNG image data, "*) [[ $desc =~ ^PNG\ image\ data,\ ([0-9]+)\ x\ ([0-9]+), ]] &&
+    dims="${BASH_REMATCH[1]}x${BASH_REMATCH[2]}" ;;
+  "JPEG image data, "*) [[ $desc =~ ,\ precision\ [0-9]+,\ ([0-9]+)x([0-9]+), ]] &&
+    dims="${BASH_REMATCH[1]}x${BASH_REMATCH[2]}" ;;
   *) exit 0 ;;
   esac
 
-  dims=$(grep -oE '[0-9]+ ?x ?[0-9]+' <<<"$desc" | head -1 | tr -d ' ')
-  if [[ $dims =~ ^([0-9]+)x([0-9]+)$ ]]; then
-    ((BASH_REMATCH[1] <= MAX_DIM && BASH_REMATCH[2] <= MAX_DIM)) || exit 0
-  fi
+  [[ $dims =~ ^([0-9]+)x([0-9]+)$ ]] || exit 0
+  ((BASH_REMATCH[1] > 0 && BASH_REMATCH[2] > 0)) || exit 0
+  ((BASH_REMATCH[1] <= MAX_DIM && BASH_REMATCH[2] <= MAX_DIM)) || exit 0
 
   mv -f "$tmp" "$out" 2>/dev/null || exit 0
   trap - EXIT

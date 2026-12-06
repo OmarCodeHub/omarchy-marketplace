@@ -95,6 +95,23 @@ check_url() {
   return 0
 }
 
+# A repository that accepts the connection and then stalls would otherwise hold
+# the detached job, its status line and the panel's polling open for good. The
+# read-only paths already had a deadline. -k follows up with SIGKILL if git
+# ignores the TERM.
+FETCH_TIMEOUT=45
+
+# Sets fetch_error and succeeds when the fetch's exit status is a failure.
+fetch_failed() {
+  local rc="$1" sha="$2"
+  case "$rc" in
+  0) return 1 ;;
+  124 | 137) fetch_error="Timed out after ${FETCH_TIMEOUT}s fetching commit ${sha:0:7}." ;;
+  *) fetch_error="Could not fetch commit ${sha:0:7}. The history may have been rewritten." ;;
+  esac
+  return 0
+}
+
 # The shell watches the plugins directory, but a rescan makes the panel's own
 # view consistent immediately rather than on the next filesystem event.
 rescan() {
@@ -146,10 +163,9 @@ install)
   git -C "$stage" remote add origin "$url" 2>&1 || abort "Could not set the remote."
   # Only the reviewed object is fetched. If the repository has moved on, the
   # newer, unreviewed code is never downloaded at all.
-  if ! git -C "$stage" -c credential.helper= fetch -q --depth 1 \
-      --no-recurse-submodules origin "$sha" 2>&1; then
-    abort "Could not fetch commit ${sha:0:7}. The history may have been rewritten."
-  fi
+  timeout -k 5 "$FETCH_TIMEOUT" git -C "$stage" -c credential.helper= fetch -q --depth 1 \
+    --no-recurse-submodules origin "$sha" 2>&1
+  fetch_failed $? "$sha" && abort "$fetch_error"
   git -C "$stage" checkout -q --detach FETCH_HEAD 2>&1 || abort "Could not check out ${sha:0:7}."
 
   got=$(git -C "$stage" rev-parse HEAD 2>/dev/null)
@@ -208,10 +224,9 @@ update)
 
   echo "→ fetching ${sha:0:7}"
   echo
-  if ! git -C "$dir" -c credential.helper= fetch -q --depth 1 \
-      --no-recurse-submodules origin "$sha" 2>&1; then
-    abort "Could not fetch commit ${sha:0:7}. The history may have been rewritten."
-  fi
+  timeout -k 5 "$FETCH_TIMEOUT" git -C "$dir" -c credential.helper= fetch -q --depth 1 \
+    --no-recurse-submodules origin "$sha" 2>&1
+  fetch_failed $? "$sha" && abort "$fetch_error"
   git -C "$dir" checkout -q --detach FETCH_HEAD 2>&1 || abort "Could not check out ${sha:0:7}."
 
   got=$(git -C "$dir" rev-parse HEAD 2>/dev/null)
@@ -223,6 +238,14 @@ update)
   if ! omarchy plugin validate "$dir"; then
     git -C "$dir" checkout -q --detach "$previous" 2>/dev/null
     abort "The updated tree failed validation. Rolled back to ${previous:0:7}."
+  fi
+
+  # Same identity check as install. A valid tree that declares a different
+  # plugin would otherwise replace this one under its old directory name.
+  manifest_id=$(jq -r '.id // empty' "$dir/manifest.json" 2>/dev/null)
+  if [[ $manifest_id != "$id" ]]; then
+    git -C "$dir" checkout -q --detach "$previous" 2>/dev/null
+    abort "The updated manifest id ('$manifest_id') is not '$id'. Rolled back to ${previous:0:7}."
   fi
 
   echo "updated $id: ${previous:0:7} -> ${sha:0:7}"

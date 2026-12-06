@@ -11,6 +11,23 @@ This project follows [semantic versioning](https://semver.org):
 | **minor** | a new user-visible capability |
 | **patch** | fixes, performance and internals, with no new capability |
 
+## Unreleased
+
+### Fixed
+
+- **An update can no longer change which plugin is installed.** Update now
+  checks that the new `manifest.json` still declares the installed plugin's id,
+  as install already did, and rolls back to the previous commit when it does
+  not.
+- **Preview images must have a known type and size.** A preview is shown only
+  when it is a WebP, PNG or JPEG whose width and height could be read and are
+  within the 4000 pixel limit. Before, a file with no readable size skipped the
+  limit, and JPEG sizes were never checked because the pixel density was read
+  instead. AVIF previews are no longer accepted. The catalog ships none.
+- **Install and update give up on a stalled repository.** Both fetches now stop
+  after 45 seconds, like the read-only fetches already did, instead of keeping
+  the job and its status line running forever.
+
 ## 1.2.0
 
 ### Added
