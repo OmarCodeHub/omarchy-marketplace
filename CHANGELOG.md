@@ -11,6 +11,16 @@ This project follows [semantic versioning](https://semver.org):
 | **minor** | a new user-visible capability |
 | **patch** | fixes, performance and internals, with no new capability |
 
+## Unreleased
+
+### Fixed
+
+- **Cached previews get the same checks as new downloads.** 1.2.1 tightened
+  the type and size checks only for images it fetched. Images already in the
+  cache were shown without a check, including ones the older, looser checks had
+  let in. Every cache hit now goes through the same checks, and a file that
+  fails is deleted and fetched again.
+
 ## 1.2.1
 
 ### Fixed

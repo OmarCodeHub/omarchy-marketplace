@@ -78,13 +78,46 @@ webp_dims() {
   esac
 }
 
+# Succeeds only for a file that is within MAX_BYTES, is positively identified as
+# WebP, PNG or JPEG whatever its name claims, and has a known width and height
+# within MAX_DIM. Every file the UI is told about, downloaded or cached, passes
+# through here before Qt is asked to decode it.
+admissible() {
+  local f="$1" size desc dims=
+  size=$(stat -c %s "$f" 2>/dev/null || echo 0)
+  ((size > 0 && size <= MAX_BYTES)) || return 1
+  desc=$(file -b "$f" 2>/dev/null)
+  case "$desc" in
+  "RIFF (little-endian) data, WebP image"*) dims=$(webp_dims "$f") ;;
+  # Anchored on the size field itself: a JPEG description also carries
+  # "density NxN" earlier on, which a bare NxN match would take instead.
+  "PNG image data, "*) [[ $desc =~ ^PNG\ image\ data,\ ([0-9]+)\ x\ ([0-9]+), ]] &&
+    dims="${BASH_REMATCH[1]}x${BASH_REMATCH[2]}" ;;
+  "JPEG image data, "*) [[ $desc =~ ,\ precision\ [0-9]+,\ ([0-9]+)x([0-9]+), ]] &&
+    dims="${BASH_REMATCH[1]}x${BASH_REMATCH[2]}" ;;
+  *) return 1 ;;
+  esac
+
+  [[ $dims =~ ^([0-9]+)x([0-9]+)$ ]] || return 1
+  ((BASH_REMATCH[1] > 0 && BASH_REMATCH[2] > 0)) || return 1
+  ((BASH_REMATCH[1] <= MAX_DIM && BASH_REMATCH[2] <= MAX_DIM)) || return 1
+
+  return 0
+}
+
 # Re-entrant worker: xargs calls back into this script one path at a time so
 # concurrency is bounded by -P rather than by spawning everything at once.
 if [[ ${1:-} == "--fetch-one" ]]; then
   rel="${2:-}"
   valid_path "$rel" || exit 0
   out=$(cache_path_for "$rel")
-  [[ -s $out ]] && { printf '%s\t%s\n' "$rel" "$out"; exit 0; }
+  # A cache hit goes through the same checks as a download. Files admitted by
+  # an older, looser version of this script are still on disk, and Qt would
+  # decode them just the same. One that fails is dropped and fetched again.
+  if [[ -e $out || -L $out ]]; then
+    admissible "$out" && { printf '%s\t%s\n' "$rel" "$out"; exit 0; }
+    rm -f "$out" 2>/dev/null
+  fi
 
   mkdir -p "$CACHE_DIR" || exit 0
   tmp=$(mktemp "$CACHE_DIR/.fetch.XXXXXX") || exit 0
@@ -93,31 +126,11 @@ if [[ ${1:-} == "--fetch-one" ]]; then
   curl -s --proto '=https' --max-time "$MAX_TIME" --max-filesize "$MAX_BYTES" \
     "${ORIGIN}${rel}" 2>/dev/null | head -c "$((MAX_BYTES + 1))" >"$tmp"
   rc=${PIPESTATUS[0]}
-  size=$(stat -c %s "$tmp" 2>/dev/null || echo 0)
 
   ((rc == 0)) || exit 0
-  ((size > 0 && size <= MAX_BYTES)) || exit 0
+  admissible "$tmp" || exit 0
 
-  # The bytes must be an image of an allowed type, whatever the path claimed,
-  # and its size must be known before Qt is asked to decode it.
-  desc=$(file -b "$tmp" 2>/dev/null)
-  dims=
-  case "$desc" in
-  "RIFF (little-endian) data, WebP image"*) dims=$(webp_dims "$tmp") ;;
-  # Anchored on the size field itself: a JPEG description also carries
-  # "density NxN" earlier on, which a bare NxN match would take instead.
-  "PNG image data, "*) [[ $desc =~ ^PNG\ image\ data,\ ([0-9]+)\ x\ ([0-9]+), ]] &&
-    dims="${BASH_REMATCH[1]}x${BASH_REMATCH[2]}" ;;
-  "JPEG image data, "*) [[ $desc =~ ,\ precision\ [0-9]+,\ ([0-9]+)x([0-9]+), ]] &&
-    dims="${BASH_REMATCH[1]}x${BASH_REMATCH[2]}" ;;
-  *) exit 0 ;;
-  esac
-
-  [[ $dims =~ ^([0-9]+)x([0-9]+)$ ]] || exit 0
-  ((BASH_REMATCH[1] > 0 && BASH_REMATCH[2] > 0)) || exit 0
-  ((BASH_REMATCH[1] <= MAX_DIM && BASH_REMATCH[2] <= MAX_DIM)) || exit 0
-
-  mv -f "$tmp" "$out" 2>/dev/null || exit 0
+  mv -fT "$tmp" "$out" 2>/dev/null || exit 0
   trap - EXIT
   printf '%s\t%s\n' "$rel" "$out"
   exit 0
