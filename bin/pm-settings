@@ -9,6 +9,7 @@
 # Usage: pm-settings [--id <plugin-id>]
 
 set -uo pipefail
+export LC_COLLATE=C
 
 ID="io.github.omarcodehub.plugin-manager"
 while (($# > 0)); do

@@ -29,6 +29,7 @@
 #   __PM_DONE__ <exit-code>
 
 set -uo pipefail
+export LC_COLLATE=C
 
 export GIT_TERMINAL_PROMPT=0
 export GIT_ASKPASS=/bin/false
