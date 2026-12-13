@@ -191,6 +191,9 @@ function placeholders(s) {
 console.log("I18n.resolve")
 check("auto + ko_KR -> ko", I18n.resolve("auto", "ko_KR") === "ko")
 check("auto + ko-KR -> ko", I18n.resolve("auto", "ko-KR") === "ko")
+check("auto + tr_TR -> tr", I18n.resolve("auto", "tr_TR.UTF-8") === "tr")
+check("auto + tr-TR -> tr", I18n.resolve("auto", "tr-TR") === "tr")
+check("explicit tr", I18n.resolve("tr", "en_US") === "tr")
 // What Auto lands on without a matching table; "en" here, a distribution may
 // change it.
 const fb = I18n.fallbackLanguage
@@ -263,53 +266,56 @@ const unitFailed = failed
 
 // ---------------------------------------------------------------- coverage
 
-console.log("Coverage of tables.ko")
 const used = extract().concat(dynamicKeys())
-const ko = I18n.tables.ko
 const usedKeys = new Set(used.map(u => u.key))
-
-const missing = []
-const seenMissing = new Set()
-for (const u of used) {
-  if (Object.prototype.hasOwnProperty.call(ko, u.key)) continue
-  if (seenMissing.has(u.key)) continue
-  seenMissing.add(u.key)
-  missing.push(u)
-}
-
-const badPlaceholders = []
-for (const key of Object.keys(ko)) {
-  if (placeholders(key) !== placeholders(ko[key]))
-    badPlaceholders.push(`${JSON.stringify(key)} [${placeholders(key)}] -> ${JSON.stringify(ko[key])} [${placeholders(ko[key])}]`)
-}
-
-// A key no literal uses may still arrive at runtime (catalog categories,
-// kinds, statuses), so this is a warning. Keys that at least appear quoted
-// somewhere in the code are not even worth a warning.
 const allCode = sourceFiles().map(f => fs.readFileSync(path.join(dir, f), "utf8")).join("\n")
-const dead = Object.keys(ko).filter(k => !usedKeys.has(k)
-  && allCode.indexOf(JSON.stringify(k)) === -1 && allCode.indexOf("'" + k + "'") === -1)
 
-console.log(`  ${usedKeys.size} distinct strings in code, ${Object.keys(ko).length} in tables.ko`)
-if (missing.length) {
-  console.log(`  ${missing.length} untranslated:`)
-  for (const u of missing) console.log(`    ${u.where}  ${JSON.stringify(u.key)}`)
-}
-if (badPlaceholders.length) {
-  console.log(`  ${badPlaceholders.length} placeholder mismatches:`)
-  for (const b of badPlaceholders) console.log(`    ${b}`)
-}
-if (dead.length) {
-  console.log(`  WARN  ${dead.length} ko keys not used as literals (fine if they are catalog values):`)
-  for (const k of dead) console.log(`    ${JSON.stringify(k)}`)
-}
+for (const lang of Object.keys(I18n.tables)) {
+  console.log(`Coverage of tables.${lang}`)
+  const table = I18n.tables[lang]
 
-if (!reportOnly) {
-  check("every translatable string has a ko entry", missing.length === 0, `${missing.length} missing`)
-  check("ko placeholders match their source", badPlaceholders.length === 0, `${badPlaceholders.length} mismatched`)
-} else if (badPlaceholders.length) {
-  // A wrong placeholder renders a broken sentence; that fails even in report mode.
-  check("ko placeholders match their source", false, `${badPlaceholders.length} mismatched`)
+  const missing = []
+  const seenMissing = new Set()
+  for (const u of used) {
+    if (Object.prototype.hasOwnProperty.call(table, u.key)) continue
+    if (seenMissing.has(u.key)) continue
+    seenMissing.add(u.key)
+    missing.push(u)
+  }
+
+  const badPlaceholders = []
+  for (const key of Object.keys(table)) {
+    if (placeholders(key) !== placeholders(table[key]))
+      badPlaceholders.push(`${JSON.stringify(key)} [${placeholders(key)}] -> ${JSON.stringify(table[key])} [${placeholders(table[key])}]`)
+  }
+
+  // A key no literal uses may still arrive at runtime (catalog categories,
+  // kinds, statuses), so this is a warning. Keys that at least appear quoted
+  // somewhere in the code are not even worth a warning.
+  const dead = Object.keys(table).filter(k => !usedKeys.has(k)
+    && allCode.indexOf(JSON.stringify(k)) === -1 && allCode.indexOf("'" + k + "'") === -1)
+
+  console.log(`  ${usedKeys.size} distinct strings in code, ${Object.keys(table).length} in tables.${lang}`)
+  if (missing.length) {
+    console.log(`  ${missing.length} untranslated:`)
+    for (const u of missing) console.log(`    ${u.where}  ${JSON.stringify(u.key)}`)
+  }
+  if (badPlaceholders.length) {
+    console.log(`  ${badPlaceholders.length} placeholder mismatches:`)
+    for (const b of badPlaceholders) console.log(`    ${b}`)
+  }
+  if (dead.length) {
+    console.log(`  WARN  ${dead.length} ${lang} keys not used as literals (fine if they are catalog values):`)
+    for (const k of dead) console.log(`    ${JSON.stringify(k)}`)
+  }
+
+  if (!reportOnly) {
+    check(`every translatable string has a ${lang} entry`, missing.length === 0, `${missing.length} missing`)
+    check(`${lang} placeholders match their source`, badPlaceholders.length === 0, `${badPlaceholders.length} mismatched`)
+  } else if (badPlaceholders.length) {
+    // A wrong placeholder renders a broken sentence; that fails even in report mode.
+    check(`${lang} placeholders match their source`, false, `${badPlaceholders.length} mismatched`)
+  }
 }
 
 console.log(`\n${passed} passed, ${failed} failed (unit: ${unitFailed} failed)`)

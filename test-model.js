@@ -394,6 +394,18 @@ console.log("large catalog (past the 128 KiB argument limit)")
   }
 }
 
+console.log("Turkish case folding in search")
+{
+  const trRecords = [
+    { id: "a.iz", name: "İzleme", author: "test", tags: [], category: "System", installed: true, listed: true, firstParty: false, verified: true, updateAvailable: false, enabled: true, kinds: ["panel"], haystack: "izleme", stars: 1, hearts: 0, views: 0, copies: 0 },
+    { id: "b.isi", name: "Isı Ölçer", author: "test", tags: [], category: "System", installed: true, listed: true, firstParty: false, verified: true, updateAvailable: false, enabled: true, kinds: ["panel"], haystack: "ısı ölçer", stars: 1, hearts: 0, views: 0, copies: 0 }
+  ]
+  check("İ matches i under tr", Model.filterAndSort(trRecords, { scope: "browse", query: "iz", lang: "tr" }).length === 1)
+  check("I matches ı under tr", Model.filterAndSort(trRecords, { scope: "browse", query: "ISI", lang: "tr" }).length === 1)
+  check("i does not match ı under tr", Model.filterAndSort(trRecords, { scope: "browse", query: "isi", lang: "tr" }).length === 0)
+  check("translated Turkish category matches with İ", Model.filterAndSort(trRecords, { scope: "browse", query: "SİSTEM", lang: "tr" }).length === 2)
+}
+
 // ---------------------------------------------------------------- report
 
 console.log(`\n${passed} passed, ${failed} failed`)
