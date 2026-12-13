@@ -394,6 +394,22 @@ console.log("large catalog (past the 128 KiB argument limit)")
   }
 }
 
+console.log("ASCII regex validation under tr_TR.UTF-8")
+{
+  const env = Object.assign({}, process.env, { LANG: "tr_TR.UTF-8" })
+  delete env.LC_ALL
+  delete env.LC_COLLATE
+  let out = null
+  try {
+    out = JSON.parse(execFileSync(path.join(dir, "bin", "pm-settings"), [], {
+      encoding: "utf8", env, stdio: ["ignore", "pipe", "pipe"],
+    }))
+  } catch (e) {
+    out = { ok: false, error: String(e.stderr || e.message).trim() }
+  }
+  check("pm-settings accepts plugin ids under tr_TR.UTF-8", out && out.ok === true, out && out.error)
+}
+
 // ---------------------------------------------------------------- report
 
 console.log(`\n${passed} passed, ${failed} failed`)

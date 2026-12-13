@@ -25,6 +25,7 @@
 # Anything that fails a check is simply omitted; the UI falls back to its tile.
 
 set -uo pipefail
+export LC_COLLATE=C
 
 ORIGIN="https://plugins.omarchy.org/"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/io.github.omarcodehub.plugin-manager/previews"

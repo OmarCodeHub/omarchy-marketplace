@@ -18,6 +18,7 @@
 # Usage: pm-job <plugin-id> <job-dir> <job-id> <verb> [args...]
 
 set -uo pipefail
+export LC_COLLATE=C
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
