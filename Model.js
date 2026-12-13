@@ -215,23 +215,31 @@ function initialsFor(name) {
 
 // ---------------------------------------------------------------- searching
 
+function foldCase(text, lang) {
+  var s = String(text || "")
+  if (lang === "tr" || lang === "az") {
+    return s.replace(/\u0130/g, "i").replace(/I/g, "\u0131").toLowerCase()
+  }
+  return s.toLowerCase()
+}
+
 // Ranked rather than boolean: with 2200 plugins, an exact name match has to
 // beat a description that merely mentions the word, or search is unusable.
 function scoreMatch(record, needle, lang) {
   if (!needle) return 1
-  var name = record.name.toLowerCase()
-  var id = record.id.toLowerCase()
+  var name = foldCase(record.name, lang)
+  var id = foldCase(record.id, lang)
   if (name === needle || id === needle) return 1000
   if (name.indexOf(needle) === 0 || id.indexOf(needle) === 0) return 500
   if (name.indexOf(needle) !== -1) return 250
-  if (record.author.toLowerCase().indexOf(needle) === 0) return 120
+  if (foldCase(record.author, lang).indexOf(needle) === 0) return 120
   for (var t = 0; t < record.tags.length; t++)
-    if (String(record.tags[t]).toLowerCase() === needle) return 100
+    if (foldCase(record.tags[t], lang) === needle) return 100
   if (record.haystack.indexOf(needle) !== -1) return 40
   // The sidebar shows a known category in the panel's language, so that name
   // has to find it as well as the catalogue's own.
   if (lang && record.category
-    && I18n.tr(lang, record.category).toLowerCase().indexOf(needle) !== -1) return 40
+    && foldCase(I18n.tr(lang, record.category), lang).indexOf(needle) !== -1) return 40
   return 0
 }
 
@@ -246,7 +254,7 @@ var SCOPES = {
 
 function filterAndSort(records, opts) {
   opts = opts || {}
-  var needle = String(opts.query || "").trim().toLowerCase()
+  var needle = foldCase(String(opts.query || "").trim(), opts.lang)
   var scope = SCOPES[opts.scope] ? opts.scope : "browse"
   var inScope = SCOPES[scope]
   var category = opts.category || ""

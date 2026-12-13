@@ -428,7 +428,7 @@ bar-set)
   showInBar | updateCheckMinutes) ;;
   language)
     case "$value" in
-    auto | en | ko) ;;
+    auto | en | ko | tr) ;;
     *) abort "Invalid value for $key." ;;
     esac
     ;;
